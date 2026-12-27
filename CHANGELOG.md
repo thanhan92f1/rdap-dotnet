@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-27
+
 ### Added
 
 - `RdapClient` with lookups for domains, name servers, entities, IP networks
@@ -26,3 +28,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `domain`, `nameserver`, `ip`, `asn` and `entity` commands, query type
   guessing, readable summaries or `--json`, on-disk bootstrap cache, distinct
   exit codes. The tool also publishes as a Native AOT binary.
+- Release workflow attaching the library and tool packages with SHA256SUMS
+  to GitHub releases.
+
+[Unreleased]: https://github.com/thanhan92f1/rdap-dotnet/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/thanhan92f1/rdap-dotnet/releases/tag/v0.1.0
