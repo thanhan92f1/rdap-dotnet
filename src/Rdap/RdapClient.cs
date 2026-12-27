@@ -441,7 +441,7 @@ public sealed class RdapClient : IDisposable
             // Not an RDAP error document.
         }
 
-        var detail = error?.Title ?? error?.Description?.FirstOrDefault();
+        var detail = error?.Title ?? (error?.Description is { Count: > 0 } lines ? lines[0] : null);
         var message = $"{uri} answered HTTP {status}" + (string.IsNullOrWhiteSpace(detail) ? "." : $": {detail}");
         var description = error?.Description ?? [];
         return status == 404
