@@ -19,6 +19,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Rdap\Rdap.csproj" />
+    <ProjectReference Include="..\..\src\Rdap.Cli\Rdap.Cli.csproj" />
   </ItemGroup>
 
   <ItemGroup>
