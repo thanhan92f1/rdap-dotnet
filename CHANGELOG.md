@@ -22,3 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   timeouts, response size limit and IDN (punycode) domain names.
 - System.Text.Json source generation, so the library is trimming and Native AOT
   compatible.
+- `rdap` command-line tool (`RdapDotnet.Tool`, a .NET global tool):
+  `domain`, `nameserver`, `ip`, `asn` and `entity` commands, query type
+  guessing, readable summaries or `--json`, on-disk bootstrap cache, distinct
+  exit codes. The tool also publishes as a Native AOT binary.

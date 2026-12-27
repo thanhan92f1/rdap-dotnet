@@ -20,7 +20,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        # No macOS: hosted macOS runners were not acquired and kept CI red.
+        os: [ubuntu-latest, windows-latest]
         dotnet: ["8.0", "9.0"]
     steps:
       - uses: actions/checkout@v5
@@ -49,6 +50,8 @@ jobs:
           dotnet-version: "9.0.x"
       - name: dotnet format (library)
         run: dotnet format src/Rdap/Rdap.csproj --verify-no-changes --verbosity diagnostic
+      - name: dotnet format (tool)
+        run: dotnet format src/Rdap.Cli/Rdap.Cli.csproj --verify-no-changes --verbosity diagnostic
       - name: dotnet format (tests)
         run: dotnet format tests/Rdap.Tests/Rdap.Tests.csproj --verify-no-changes --verbosity diagnostic
 
@@ -61,15 +64,41 @@ jobs:
         with:
           dotnet-version: "9.0.x"
       - name: Pack
-        run: dotnet pack src/Rdap/Rdap.csproj -c Release -o artifacts
-      - name: Inspect package
+        run: |
+          dotnet pack src/Rdap/Rdap.csproj -c Release -o artifacts
+          dotnet pack src/Rdap.Cli/Rdap.Cli.csproj -c Release -o artifacts
+      - name: Inspect packages
         run: |
           ls -l artifacts
-          unzip -l artifacts/RdapDotnet.*.nupkg
-          unzip -l artifacts/RdapDotnet.*.nupkg | grep -q 'lib/net8.0/Rdap.dll'
-          unzip -l artifacts/RdapDotnet.*.nupkg | grep -q 'lib/net8.0/Rdap.xml'
-          unzip -l artifacts/RdapDotnet.*.nupkg | grep -q 'README.md'
-          test -f artifacts/RdapDotnet.*.snupkg
+          unzip -l artifacts/RdapDotnet.0*.nupkg
+          unzip -l artifacts/RdapDotnet.0*.nupkg | grep -q 'lib/net8.0/Rdap.dll'
+          unzip -l artifacts/RdapDotnet.0*.nupkg | grep -q 'lib/net8.0/Rdap.xml'
+          unzip -l artifacts/RdapDotnet.0*.nupkg | grep -q 'README.md'
+          unzip -l artifacts/RdapDotnet.Tool.*.nupkg
+          unzip -l artifacts/RdapDotnet.Tool.*.nupkg | grep -q 'tools/net8.0/any/Rdap.Cli.dll'
+          unzip -l artifacts/RdapDotnet.Tool.*.nupkg | grep -q 'DotnetToolSettings.xml'
+          test -f artifacts/RdapDotnet.0*.snupkg
+          test -f artifacts/RdapDotnet.Tool.*.snupkg
+      - name: Install and run the tool
+        run: |
+          dotnet tool install --tool-path ./tool --add-source ./artifacts RdapDotnet.Tool
+          ./tool/rdap --version
+          ./tool/rdap --help | grep -q 'Usage: rdap'
+
+  aot:
+    name: Native AOT publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: "8.0.x"
+      - name: Publish the tool with Native AOT (warnings are errors)
+        run: dotnet publish src/Rdap.Cli/Rdap.Cli.csproj -c Release -r linux-x64 -p:PublishAot=true -p:PackAsTool=false -o aot
+      - name: Run the native binary
+        run: |
+          ./aot/Rdap.Cli --version
+          ./aot/Rdap.Cli --help | grep -q 'Usage: rdap'
 
   live:
     name: Live smoke test (non-blocking)
@@ -82,6 +111,9 @@ jobs:
       - name: Live tests
         continue-on-error: true
         run: dotnet test tests/Rdap.Tests/Rdap.Tests.csproj -c Release --filter "Category=Live" --logger "console;verbosity=normal"
+      - name: Live CLI run
+        continue-on-error: true
+        run: dotnet run --project src/Rdap.Cli -c Release -- domain example.com --no-cache
 
   gitleaks:
     name: Secret scan
