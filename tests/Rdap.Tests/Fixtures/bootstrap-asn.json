@@ -1,0 +1,10 @@
+{
+  "version": "1.0",
+  "publication": "2026-12-01T00:00:00Z",
+  "services": [
+    [["64496-131071"], ["https://rdap.example.net/asn-wide/"]],
+    [["64496-64511"], ["https://rdap.example.net/asn-doc/"]],
+    [["65536"], ["https://rdap.example.net/asn-single/"]],
+    [["70000-60000", "x"], ["https://rdap.example.net/ignored/"]]
+  ]
+}

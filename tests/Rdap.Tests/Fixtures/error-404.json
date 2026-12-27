@@ -1,0 +1,6 @@
+{
+  "rdapConformance": ["rdap_level_0"],
+  "errorCode": 404,
+  "title": "Not Found",
+  "description": ["The domain you requested is not registered here."]
+}

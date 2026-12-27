@@ -1,0 +1,33 @@
+{
+  "rdapConformance": ["nro_rdap_profile_0", "rdap_level_0", "cidr0"],
+  "notices": [{ "title": "Terms of Service", "description": ["By using the service you agree to the terms."] }],
+  "objectClassName": "ip network",
+  "handle": "NET-192-0-2-0-1",
+  "startAddress": "192.0.2.0",
+  "endAddress": "192.0.2.255",
+  "ipVersion": "v4",
+  "name": "TEST-NET-1",
+  "type": "IANA Special Use",
+  "country": "ZZ",
+  "parentHandle": "NET-192-0-0-0-0",
+  "status": ["reserved"],
+  "cidr0_cidrs": [{ "v4prefix": "192.0.2.0", "length": 24 }],
+  "events": [{ "eventAction": "registration", "eventDate": "2010-01-01T00:00:00-05:00" }],
+  "entities": [
+    {
+      "objectClassName": "entity",
+      "handle": "DOC-EXAMPLE",
+      "roles": ["registrant", "abuse"],
+      "vcardArray": [
+        "vcard",
+        [
+          ["version", {}, "text", "4.0"],
+          ["fn", {}, "text", "Documentation Network Operator"],
+          ["kind", {}, "text", "org"],
+          ["email", {}, "text", "noc@example.net"]
+        ]
+      ]
+    }
+  ],
+  "port43": "whois.example.net"
+}

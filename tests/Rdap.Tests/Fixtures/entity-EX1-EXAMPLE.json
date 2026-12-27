@@ -1,0 +1,29 @@
+{
+  "rdapConformance": ["rdap_level_0"],
+  "objectClassName": "entity",
+  "handle": "EX1-EXAMPLE",
+  "roles": ["registrant"],
+  "vcardArray": [
+    "vcard",
+    [
+      ["version", {}, "text", "4.0"],
+      ["FN", {}, "text", "Jane Example"],
+      ["kind", {}, "text", "individual"],
+      ["org", {}, "text", ["Example Networks", "Operations"]],
+      ["title", {}, "text", "Network Engineer"],
+      ["role", {}, "text", "Technical contact"],
+      ["email", { "type": "work" }, "text", "jane@example.com"],
+      ["email", {}, "uri", "mailto:noc@example.com"],
+      ["tel", { "type": ["work", "voice"], "pref": "1" }, "uri", "tel:+1-555-555-0100;ext=102"],
+      ["tel", { "type": ["work", "fax"] }, "uri", "tel:+1-555-555-0199"],
+      ["adr", { "label": "123 Example Street\nSuite 4\nAnytown, ZZ 00000" }, "text",
+        ["", "Suite 4", ["123 Example Street", "Building B"], "Anytown", "ZZ", "00000", "Exampleland"]],
+      ["adr", { "cc": "VN" }, "text", ["", "", "1 Example Road", "Hanoi", "", "100000", ""]],
+      "garbage",
+      ["x-short", {}],
+      [42, {}, "text", "bad name"]
+    ]
+  ],
+  "publicIds": [{ "type": "Example Customer ID", "identifier": "C-1" }],
+  "events": [{ "eventAction": "registration", "eventDate": "2001-02-03T04:05:06Z", "eventActor": "EX1-EXAMPLE" }]
+}

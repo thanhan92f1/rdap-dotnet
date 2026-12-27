@@ -1,0 +1,8 @@
+{
+  "version": "1.0",
+  "publication": "2026-12-01T00:00:00Z",
+  "description": "Test object tags",
+  "services": [
+    [["hostmaster@example.net"], ["EXAMPLE"], ["https://rdap.example.net/tags/"]]
+  ]
+}

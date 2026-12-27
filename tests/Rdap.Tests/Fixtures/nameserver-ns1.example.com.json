@@ -1,0 +1,8 @@
+{
+  "rdapConformance": ["rdap_level_0"],
+  "objectClassName": "nameserver",
+  "handle": "NS1-EXAMPLE",
+  "ldhName": "ns1.example.com",
+  "ipAddresses": { "v4": ["192.0.2.53"], "v6": ["2001:db8::53"] },
+  "status": ["active"]
+}
