@@ -1,0 +1,13 @@
+bin/
+obj/
+artifacts/
+dist/
+BenchmarkDotNet.Artifacts/
+TestResults/
+*.user
+*.suo
+.vs/
+.vscode/
+.idea/
+.DS_Store
+global.json
