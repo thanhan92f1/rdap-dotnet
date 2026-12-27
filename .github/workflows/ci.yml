@@ -20,7 +20,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        # No macOS: hosted macOS runners were not acquired and kept CI red.
+        os: [ubuntu-latest, windows-latest]
         dotnet: ["8.0", "9.0"]
     steps:
       - uses: actions/checkout@v5
