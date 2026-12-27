@@ -1,0 +1,14 @@
+{
+  "version": "1.0",
+  "publication": "2026-12-01T00:00:00Z",
+  "description": "Test DNS bootstrap file",
+  "services": [
+    [["com", "net"], ["https://rdap.example.net/rdap/"]],
+    [["uk"], ["https://rdap.example.org/uk/"]],
+    [["co.uk"], ["http://rdap.example.org/co-uk/", "https://rdap.example.org/co-uk/"]],
+    [["example"], ["https://rdap.example.net/example-tld"]],
+    [["broken"], []],
+    "not a service",
+    [[42, "org"], ["ftp://rdap.example.org/", "https://rdap.example.org/org/"]]
+  ]
+}

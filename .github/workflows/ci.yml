@@ -1,0 +1,99 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "true"
+
+jobs:
+  test:
+    name: Test (${{ matrix.os }}, .NET ${{ matrix.dotnet }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        dotnet: ["8.0", "9.0"]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        id: setup
+        with:
+          dotnet-version: ${{ matrix.dotnet }}.x
+      - name: Pin SDK
+        run: dotnet new globaljson --sdk-version ${{ steps.setup.outputs.dotnet-version }} --force
+      - name: Build
+        run: dotnet build tests/Rdap.Tests/Rdap.Tests.csproj -c Release -p:TestTargetFramework=net${{ matrix.dotnet }}
+      - name: Test
+        run: >-
+          dotnet test tests/Rdap.Tests/Rdap.Tests.csproj -c Release --no-build
+          -p:TestTargetFramework=net${{ matrix.dotnet }}
+          --filter "Category!=Live"
+          --logger "console;verbosity=normal"
+
+  format:
+    name: Format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: "9.0.x"
+      - name: dotnet format (library)
+        run: dotnet format src/Rdap/Rdap.csproj --verify-no-changes --verbosity diagnostic
+      - name: dotnet format (tests)
+        run: dotnet format tests/Rdap.Tests/Rdap.Tests.csproj --verify-no-changes --verbosity diagnostic
+
+  pack:
+    name: Pack
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: "9.0.x"
+      - name: Pack
+        run: dotnet pack src/Rdap/Rdap.csproj -c Release -o artifacts
+      - name: Inspect package
+        run: |
+          ls -l artifacts
+          unzip -l artifacts/RdapDotnet.*.nupkg
+          unzip -l artifacts/RdapDotnet.*.nupkg | grep -q 'lib/net8.0/Rdap.dll'
+          unzip -l artifacts/RdapDotnet.*.nupkg | grep -q 'lib/net8.0/Rdap.xml'
+          unzip -l artifacts/RdapDotnet.*.nupkg | grep -q 'README.md'
+          test -f artifacts/RdapDotnet.*.snupkg
+
+  live:
+    name: Live smoke test (non-blocking)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: "8.0.x"
+      - name: Live tests
+        continue-on-error: true
+        run: dotnet test tests/Rdap.Tests/Rdap.Tests.csproj -c Release --filter "Category=Live" --logger "console;verbosity=normal"
+
+  gitleaks:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Install gitleaks
+        run: |
+          curl -sSfL -o gitleaks.tar.gz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf gitleaks.tar.gz gitleaks
+      - name: Scan history
+        run: ./gitleaks git --no-banner --redact -v .
