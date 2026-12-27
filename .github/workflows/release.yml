@@ -1,0 +1,51 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 8.0.x
+      - name: Test
+        run: dotnet test tests/Rdap.Tests -c Release
+      - name: Pack
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          dotnet pack src/Rdap -c Release -o dist -p:Version="$version"
+          dotnet pack src/Rdap.Cli -c Release -o dist -p:Version="$version"
+          ls -l dist
+      - name: Checksums
+        working-directory: dist
+        run: |
+          sha256sum -- * > SHA256SUMS
+          cat SHA256SUMS
+      - name: Release notes from CHANGELOG
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          awk -v head="## [${version}]" '
+            index($0, "## [") == 1 { p = (index($0, head) == 1); next }
+            p && !/^\[[^]]*\]: /
+          ' CHANGELOG.md > notes.md
+          printf '\nThe package is not published to nuget.org; download the .nupkg files below\nand add their folder as a local package source; RdapDotnet.Tool is a dotnet tool\n(dotnet tool install -g RdapDotnet.Tool --add-source DIR). Verify downloads with\n`sha256sum -c SHA256SUMS`.\n' >> notes.md
+          cat notes.md
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag
